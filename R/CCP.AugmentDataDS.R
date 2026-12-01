@@ -905,17 +905,17 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                                                             Proportion.Incorrect = ifelse(Count.FoundMatch != 0, Count.Incorrect / Count.FoundMatch, NA))
 
           # Summarizing report
-          Report.Imputation$SystematicTherapyRegimen$Validation.Summary <- Report.Imputation$SystemicTherapyRegimen$Validation.Details %>%
+          Report.Imputation$SystemicTherapyRegimen$Validation.Summary <- Report.Imputation$SystemicTherapyRegimen$Validation.Details %>%
                                                                                 summarize(across(starts_with("Count."), ~ sum(.x, na.rm = TRUE)),
                                                                                           Proportion.FoundMatch = ifelse(Count.Total != 0, Count.FoundMatch / Count.Total, NA),
                                                                                           Proportion.Correct = ifelse(Count.FoundMatch != 0, Count.Correct / Count.FoundMatch, NA),
                                                                                           Proportion.Incorrect = ifelse(Count.FoundMatch != 0, Count.Incorrect / Count.FoundMatch, NA))
 
           # Print message
-          PrintSoloMessage(c(Info = paste0("Validation of SystemicTherapy$Regimen mapping: ", Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Count.Total, " / ", nrow(CDS$SystemicTherapy),
-                                           " values were used for validation. Of these, ", Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Count.FoundMatch, " values (", FormatPercentage(Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Proportion.FoundMatch), ") could be mapped to a reference Regimen value. ",
-                                           "Of these, ", FormatPercentage(Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Proportion.Correct), " matched with the documented value and ",
-                                           FormatPercentage(Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Proportion.Incorrect), " did not match with the documented value.")))
+          PrintSoloMessage(c(Info = paste0("Validation of SystemicTherapy$Regimen mapping: ", Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Count.Total, " / ", nrow(CDS$SystemicTherapy),
+                                           " values were used for validation. Of these, ", Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Count.FoundMatch, " values (", FormatPercentage(Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Proportion.FoundMatch), ") could be mapped to a reference Regimen value. ",
+                                           "Of these, ", FormatPercentage(Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Proportion.Correct), " matched with the documented value and ",
+                                           FormatPercentage(Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Proportion.Incorrect), " did not match with the documented value.")))
       }
       #---------------------------------------------------------------------
 
