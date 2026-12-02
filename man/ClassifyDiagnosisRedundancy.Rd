@@ -22,7 +22,7 @@ ClassifyDiagnosisRedundancy(
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} \cr\cr
-Auxiliary function within \code{\link{CurateDataDS}}
+Auxiliary function within \code{\link{EnrichDataDS}}
 }
 \details{
 In patients with multiple diagnosis entries: Identify, classify and remove redundant diagnosis entries.

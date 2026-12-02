@@ -7,7 +7,7 @@
 SummarizeEventData(EventData, ProgressBarObject = NULL)
 }
 \arguments{
-\item{EventData}{\code{data.frame} that contains entries from \code{ADS$Events}}
+\item{EventData}{\code{data.frame} that contains entries from \code{EDS$Events}}
 
 \item{ProgressBarObject}{Optionally pass object of type \code{progress::progress_bar} to display progress}
 }
@@ -15,10 +15,10 @@ SummarizeEventData(EventData, ProgressBarObject = NULL)
 \code{data.frame} containing summarized information
 }
 \description{
-Auxiliary function within \code{\link{AugmentDataDS()}}
+Auxiliary function within \code{\link{EnrichDataDS()}}
 }
 \details{
-Summarize data stored in \code{ADS$Events} and create meaningful features for \code{ADS$Diagnosis} and \code{ADS$Patient}
+Summarize data stored in \code{EDS$Events} and create meaningful features for \code{EDS$Diagnosis} and \code{EDS$Patient}
 }
 \author{
 Bastian Reiter

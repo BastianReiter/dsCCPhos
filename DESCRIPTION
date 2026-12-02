@@ -1,19 +1,19 @@
 Package: dsCCPhos
-Title: Enabling Data Science with the DKTK-CCP
-Version: 0.3.19
+Title: Enrichment of Tumor Documentation Data within the DKTK-CCP
+Version: 0.4.00
 Authors@R: 
     person("Bastian", "Reiter", , "b.reiter@med.uni-frankfurt.de", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-1088-0502"))
-Description: Server-side DataSHIELD R package to enable Data Science with the German Cancer Consortium's Clinical Communication Platform (CCP)
+Description: Server-side DataSHIELD R package for federated Enrichment of Tumor Documentation Data within the German Cancer Consortium's Clinical Communication Platform (CCP)
 URL: https://ccphos.netlify.app/, https://github.com/BastianReiter/dsCCPhos
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 Imports:
     assertthat,
     cli,
     dplyr,
+    Freda,
     dsFreda,
     dsFredaP21,
     dsSurvival,
@@ -33,6 +33,8 @@ Depends:
     R (>= 4.1.0)
 LazyData: true
 Remotes: 
+    BastianReiter/Freda,
     BastianReiter/dsFreda,
     BastianReiter/dsFredaP21,
     ESCRI11/dsSurvival
+Config/roxygen2/version: 8.1.1

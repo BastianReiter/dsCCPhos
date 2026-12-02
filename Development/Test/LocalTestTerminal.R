@@ -3,15 +3,15 @@ library(dplyr)
 library(dsFreda)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load CCP test data as raw data set
+# Load CCP test data as Source data set
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#RawDataSet <- readRDS(file = "./Development/Data/RealData/CCPRealData_Frankfurt.rds")
+#SourceDataSet <- readRDS(file = "./Development/Data/RealData/CCPRealData_Frankfurt.rds")
 #OldTestData <- readRDS(file = "./Development/Data/TestData/OldTestData/CCPTestData.rds")
-#CCP.RawDataSet <- readRDS(file = "./Development/Data/TestData/CCPTestData.rds")
-#RawDataSet <- readRDS(file = "./Development/Data/TestData/CCPTestData_WithMissingTables.rds")
+#CCP.SourceDataSet <- readRDS(file = "./Development/Data/TestData/CCPTestData.rds")
+#SourceDataSet <- readRDS(file = "./Development/Data/TestData/CCPTestData_WithMissingTables.rds")
 
 
-# names(RawDataSet) <- c("patient",
+# names(SourceDataSet) <- c("patient",
 #                        "diagnosis",
 #                        "progress",
 #                        "histology",
@@ -25,106 +25,103 @@ library(dsFreda)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Rename tables of RawDataSet (the names are also changed when tables are being loaded into R server sessions)
+# Rename tables of SourceDataSet (the names are also changed when tables are being loaded into R server sessions)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# vc_Lookup <- dsCCPhos::Meta.Tables$TableName.Curated
-# names(vc_Lookup) <- dsCCPhos::Meta.Tables$TableName.Raw
+# vc_Lookup <- dsCCPhos::Meta.Tables$TableName.Refined
+# names(vc_Lookup) <- dsCCPhos::Meta.Tables$TableName.Source
 #
-# names(CCP.RawDataSet) <- sapply(names(CCP.RawDataSet),
+# names(CCP.SourceDataSet) <- sapply(names(CCP.SourceDataSet),
 #                             function(TableName) { vc_Lookup[TableName] })
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Perform preparatory operations prior to curation
+# Perform preparatory operations prior to Refinement
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# RDSPreparation <- PrepareRawDataDS(RawDataSetName.S = "CCP.RawDataSet",
+# SDSPreparation <- PrepareSourceDataDS(SourceDataSetName.S = "CCP.SourceDataSet",
 #                                    Module.S = "CCP",
 #                                    RunFuzzyStringMatching.S = FALSE,
-#                                    CurateFeatureNames.S = TRUE)
+#                                    RecodeFeatureNames.S = TRUE)
 #
-# CCP.RawDataSet <- RDSPreparation$RawDataSet
+# CCP.SourceDataSet <- SDSPreparation$SourceDataSet
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Check Tables for existence and completeness
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# RDSTableCheck <- dsFreda::GetDataSetCheckDS(DataSetName.S = "CCP.RawDataSet",
+# SDSTableCheck <- dsFreda::GetDataSetCheckDS(DataSetName.S = "CCP.SourceDataSet",
 #                                             Module.S = "CCP",
-#                                             Stage.S = "Raw")
+#                                             Stage.S = "Source")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Validate Raw Data Set
+# Validate Source Data Set
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# RDSValidationReport <- GetRDSValidationReportDS("CCP.RawDataSet")
+# SDSValidationReport <- GetSDSValidationReportDS("CCP.SourceDataSet")
 
-# summary(RDSValidationReport$RDS_BioSampling)
+# summary(SDSValidationReport$SDS_BioSampling)
 
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# OPTIONAL: Draw sample from Raw Data Set
+# OPTIONAL: Draw sample from Source Data Set
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# CCP.RawDataSet <- DrawSampleDS(RawDataSetName.S = "CCP.RawDataSet",
+# CCP.SourceDataSet <- DrawSampleDS(SourceDataSetName.S = "CCP.SourceDataSet",
 #                                SampleSize.S = 1000)
 
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load CCP test data as raw data set
+# Load CCP test data as Source data set
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-CCP.RawDataSet <- readRDS("../Data/CCP/CCPTestData2026.rds")
-
-
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Curate data
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CurationOutput <- dsFreda::CurateDataDS(RawDataSetName.S = "CCP.RawDataSet",
-                                        Module.S = "CCP")
-
-CCP.CuratedDataSet <- CurationOutput$DataSet
-
-
-
+CCP.SourceDataSet <- readRDS("../Data/CCP/CCPTestData2026.rds")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Augment data
+# Refine data
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RefinementOutput <- dsFreda::RefineDataDS(SourceDataSetName.S = "CCP.SourceDataSet",
+                                          FREDAModulePointer.S = "dsCCPhos::FREDAModule.CCP")
+
+CCP.RefinedDataSet <- RefinementOutput$DataSet
+
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Enrich data
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-AugmentationOutput <- CCP.AugmentDataDS(CuratedDataSetName.S = "CCP.CuratedDataSet")
+EnrichmentOutput <- CCP.EnrichDataDS(RefinedDataSetName.S = "CCP.RefinedDataSet")
 
-ADS <- AugmentationOutput$AugmentedDataSet
+EDS <- EnrichmentOutput$EnrichedDataSet
 
-ADSTableCheck <- GetDataSetCheckDS(DataSetName.S = "ADS",
+EDSTableCheck <- GetDataSetCheckDS(DataSetName.S = "EDS",
                                    Module.S = "CCP",
-                                   Stage.S = "Augmented")
+                                   Stage.S = "Enriched")
 
 
 
-# saveRDS(ADS, file = "TestADS.rds")
+# saveRDS(EDS, file = "TestEDS.rds")
 
 
-ADS.Patient <- ADS$Patient
-ADS.Diagnosis <- ADS$Diagnosis
+EDS.Patient <- EDS$Patient
+EDS.Diagnosis <- EDS$Diagnosis
 
 
-ADS.Patient <- ADS_Patient %>%
+EDS.Patient <- EDS_Patient %>%
                     filter(CountDiagnoses == 1)
 
 
-Analysis <- JoinTablesDS(TableNameA.S = "ADS.Patient",
-                         TableNameB.S = "ADS.Diagnosis",
+Analysis <- JoinTablesDS(TableNameA.S = "EDS.Patient",
+                         TableNameB.S = "EDS.Diagnosis",
                          ByStatement.S = "PatientID")
 
 #
 #
-# SampleStatistics <- GetSampleStatisticsDS(TableName.S = "ADS$Patients",
+# SampleStatistics <- GetSampleStatisticsDS(TableName.S = "EDS$Patients",
 #                                           FeatureName.S = "LastVitalStatus")
 # SampleStatistics$Statistics
 
@@ -132,6 +129,6 @@ Analysis <- JoinTablesDS(TableNameA.S = "ADS.Patient",
 
 
 
-ADS <- readRDS("CCP_ADS.rds")
+EDS <- readRDS("CCP_EDS.rds")
 
 

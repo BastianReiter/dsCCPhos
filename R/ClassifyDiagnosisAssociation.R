@@ -1,7 +1,7 @@
 
 #' ClassifyDiagnosisAssociation
 #'
-#' Auxiliary function within \code{\link{CurateDataDS}}
+#' Auxiliary function within \code{\link{EnrichDataDS}}
 #'
 #' In patients with multiple diagnosis entries: Identify and classify associations between diagnosis entries.
 #'

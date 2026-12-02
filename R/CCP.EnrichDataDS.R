@@ -1,12 +1,12 @@
 
-#' CCP.AugmentDataDS
+#' CCP.EnrichDataDS
 #'
 #' `r lifecycle::badge("experimental")` \cr\cr
-#' Transforms Curated Data Set (CDS) into Augmented Data Set (ADS)
+#' Transforms Refined Data Set (RDS) into Enriched Data Set (EDS)
 #'
 #' Server-side ASSIGN method
 #'
-#' @param CuratedDataSetName.S \code{character} - Name of the Curated Data Set object on server - Default: 'CuratedDataSet'
+#' @param RefinedDataSetName.S \code{character} - Name of the Refined Data Set object on server - Default: 'RefinedDataSet'
 #' @param Settings.S \code{list} - Settings passed to function
 #'                   \itemize{\item DiagnosisAssociation \code{list}
 #'                                \itemize{\item Check \code{logical} - Whether or not to classify associated diagnosis entries
@@ -18,20 +18,20 @@
 #'
 #'
 #' @return A \code{list} containing the following objects:
-#'         \itemize{\item AugmentedDataSet \code{list}
+#'         \itemize{\item EnrichedDataSet \code{list}
 #'                      \itemize{\item Events
 #'                               \item DiseaseCourse
 #'                               \item Therapy
 #'                               \item Diagnosis
 #'                               \item Patient}
-#'                  \item AugmentationReport \code{list}
+#'                  \item EnrichmentReport \code{list}
 #'                  \item Messages \code{list}}
 #'
 #' @export
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
+CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
                               CutoffValues.DaysDiagnosisToInitialStaging.S = 30,
                               DiagnosisAssociation.Check.S = TRUE,
                               DiagnosisAssociation.RuleSet.S = dsCCPhos::Set.DiagnosisAssociation,
@@ -71,55 +71,55 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 #   MODULE C) Enrichment with meta data
 #
 #   MODULE D) Missing data imputation
-#       - D1) Imputation of CDS$Staging$UICCStage
-#       - D2) Imputation of CDS$SystemicTherapy$Regimen
+#       - D1) Imputation of RDS$Staging$UICCStage
+#       - D2) Imputation of RDS$SystemicTherapy$Regimen
 #
-#   MODULE E)  Creation of ADS$Events
+#   MODULE E)  Creation of EDS$Events
 #       - Diagnosis-related
 #       - Patient-related
 #
-#   MODULE F)  Creation of ADS$DiseaseCourse
-#       - On basis of ADS$Events
+#   MODULE F)  Creation of EDS$DiseaseCourse
+#       - On basis of EDS$Events
 #
-#   MODULE G)  Creation of ADS$Therapy
-#       - Consolidate information from ADS$Events
+#   MODULE G)  Creation of EDS$Therapy
+#       - Consolidate information from EDS$Events
 #
-#   MODULE H)  Creation of ADS$Diagnosis
-#       - Consolidate information from ADS$Events
+#   MODULE H)  Creation of EDS$Diagnosis
+#       - Consolidate information from EDS$Events
 #
-#   MODULE I)  Creation of ADS$Patient
-#       - Consolidate information from ADS$Events, ADS$Therapy and ADS$Diagnosis
+#   MODULE I)  Creation of EDS$Patient
+#       - Consolidate information from EDS$Events, EDS$Therapy and EDS$Diagnosis
 #
 #   Return statement
 #===============================================================================
 
 #===============================================================================
-# - Model of Augmented Data Set (ADS) -
+# - Model of Enriched Data Set (EDS) -
 #===============================================================================
 #                      ______________
-#                     / ADS$Patient  \
+#                     / EDS$Patient  \
 #                     \______________/
 #
 #                      _______________
-#                     / ADS$Diagnosis \
+#                     / EDS$Diagnosis \
 #                     \_______________/
 #
 #                      _______________
-#                     / ADS$Therapy   \
+#                     / EDS$Therapy   \
 #                     \_______________/
 #
 #                      ___________________
-#                     / ADS$DiseaseCourse \
+#                     / EDS$DiseaseCourse \
 #                     \___________________/
 #
 #                      ____________
-#                     / ADS$Events \
+#                     / EDS$Events \
 #                     \____________/
 #
 #===============================================================================
 
   # --- For Testing Purposes ---
-  # CuratedDataSetName.S <- "CCP.CuratedDataSet"
+  # RefinedDataSetName.S <- "CCP.RefinedDataSet"
   # CutoffValues.DaysDiagnosisToInitialStaging.S <- 30
   # DiagnosisAssociation.Check.S <- TRUE
   # DiagnosisAssociation.RuleSet.S <- dsCCPhos::Set.DiagnosisAssociation
@@ -145,7 +145,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
   # MetaDataKey.S <- Sys.getenv("METADATAKEY")
 
   # --- Argument Validation ---
-  assert_that(is.string(CuratedDataSetName.S),
+  assert_that(is.string(RefinedDataSetName.S),
               is.count(CutoffValues.DaysDiagnosisToInitialStaging.S),
               is.flag(DiagnosisAssociation.Check.S),
               is.data.frame(DiagnosisAssociation.RuleSet.S),
@@ -232,7 +232,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 #-------------------------------------------------------------------------------
 
   # Parse expression and evaluate
-  CDS <- eval(parse(text = CuratedDataSetName.S), envir = parent.frame())
+  RDS <- eval(parse(text = RefinedDataSetName.S), envir = parent.frame())
 
 
 #-------------------------------------------------------------------------------
@@ -246,7 +246,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
   # Initiate main LOG report
   Report.Log <- Log.New(ProcessingStage = "General",
-                        Message = "Starting Data Augmentation...",
+                        Message = "Starting Data Enrichment...",
                         MessageClass = "Special",
                         PrintMessage = TRUE)
 
@@ -261,14 +261,14 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 #-------------------------------------------------------------------------------
 
   # Initiate output objects
-  ADS <- list()
-  AugmentationReport <- NULL
+  EDS <- list()
+  EnrichmentReport <- NULL
 
   # Initiate Messaging objects
   # Messages <- list()
   # Messages$DiagnosisAssociation <- character()
-  # Messages$CheckAugmentationCompletion <- "red"
-  # Messages$FinalMessage <- "Augmentation not completed"
+  # Messages$CheckEnrichmentCompletion <- "red"
+  # Messages$FinalMessage <- "Enrichment not completed"
 
 #===============================================================================
 
@@ -281,25 +281,25 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
   # Temporary !!!
 
-  if (".IsRedundant" %in% names(CDS$Diagnosis))
+  if (".IsRedundant" %in% names(RDS$Diagnosis))
   {
-      CDS$Diagnosis <- CDS$Diagnosis %>%
+      RDS$Diagnosis <- RDS$Diagnosis %>%
                             filter(.IsRedundant == FALSE) %>%
                             select(-.IsRedundant)
   }
 
-  # df_CDS_Diagnosis <- df_CDS_Diagnosis %>%
+  # df_RDS_Diagnosis <- df_RDS_Diagnosis %>%
   #                         filter(IsReferenceEntry == TRUE)
 
 
 
   #===============================================================================
-  # - Processing of CDS tables -
+  # - Processing of RDS tables -
   #===============================================================================
 
   # Deprecated
 
-  # CDS$SystemicTherapy <- CDS$SystemicTherapy %>%
+  # RDS$SystemicTherapy <- RDS$SystemicTherapy %>%
   #                               mutate(SystemicTherapySubclass = case_when((IsChemotherapy == TRUE
   #                                                                             & IsHormoneTherapy == FALSE
   #                                                                             & IsImmunotherapy == FALSE
@@ -355,8 +355,8 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 #   - Add auxiliary features for filtering purposes
 #-------------------------------------------------------------------------------
 
-  CDS$Diagnosis <- CDS$Diagnosis %>%
-                            left_join(CDS$Histology, by = join_by(PatientID, DiagnosisID)) %>%
+  RDS$Diagnosis <- RDS$Diagnosis %>%
+                            left_join(RDS$Histology, by = join_by(PatientID, DiagnosisID)) %>%
                             mutate(OriginalDiagnosisID = DiagnosisID,
                                    DiagnosisID = paste0(DiagnosisID, "/", HistologyID)) %>%
                             relocate(DiagnosisID, .after = PatientID) %>%
@@ -435,13 +435,13 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
       # Set up progress bar
       #-------------------------------------------------------------------------------
-      CountProgressItems <- CDS$Diagnosis %>% filter(PatientCountEntries > 1) %>% pull(PatientID) %>% n_distinct()
+      CountProgressItems <- RDS$Diagnosis %>% filter(PatientCountEntries > 1) %>% pull(PatientID) %>% n_distinct()
       ProgressBar <- progress_bar$new(format = "Classifying associated diagnosis entries... [:bar] :percent in :elapsed  :spin",
                                       total = CountProgressItems, clear = FALSE, width= 100)
       #-------------------------------------------------------------------------------
 
       # Filter patients with multiple distinct diagnosis entries and apply dsCCPhos::ClassifyDiagnosisAssociations()
-      df_Aux_Diagnosis_ClassifiedAssociations <- CDS$Diagnosis %>%
+      df_Aux_Diagnosis_ClassifiedAssociations <- RDS$Diagnosis %>%
                                                       filter(PatientCountEntries > 1) %>%
                                                       group_by(PatientID) %>%
                                                           group_modify(~ ClassifyDiagnosisAssociation(DiagnosisEntries = .x,
@@ -449,8 +449,8 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                                                                       ProgressBarObject = ProgressBar)) %>%
                                                       ungroup()
 
-      # Reassemble CDS$Diagnosis after processing of associated diagnosis entries
-      CDS$Diagnosis <- CDS$Diagnosis %>%
+      # Reassemble RDS$Diagnosis after processing of associated diagnosis entries
+      RDS$Diagnosis <- RDS$Diagnosis %>%
                             filter(PatientCountEntries == 1) %>%
                             mutate(ReferenceDiagnosisID = DiagnosisID,
                                    IsLikelyAssociated = FALSE) %>%
@@ -468,7 +468,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
       #===============================================================================
       # a) Number of associated diagnosis entries and
       # b) Number of patients that have associated diagnosis entries
-      CountDiagnosisAssociations <- sum(CDS$Diagnosis$IsLikelyAssociated, na.rm = TRUE)
+      CountDiagnosisAssociations <- sum(RDS$Diagnosis$IsLikelyAssociated, na.rm = TRUE)
       CountPatientsWithDiagnosisAssociations <- df_Aux_Diagnosis_ClassifiedAssociations %>%
                                                     filter(IsLikelyAssociated == TRUE) %>%
                                                     pull(PatientID) %>%
@@ -486,8 +486,8 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
   #///////////////////////////////////////////////////////////////////////////////
   } else {      # In case Diagnosis Association Check is skipped
 
-      # Add empty/trivial features to keep ADS output consistent
-      CDS$Diagnosis <- CDS$Diagnosis %>%
+      # Add empty/trivial features to keep EDS output consistent
+      RDS$Diagnosis <- RDS$Diagnosis %>%
                                 mutate(DiagnosisID = OriginalDiagnosisID,
                                        SubDiagnosisID = OriginalDiagnosisID,
                                        IsReferenceEntry = TRUE,
@@ -518,14 +518,14 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 #-------------------------------------------------------------------------------
 
   # Create table for DiagnosisID replacement in related tables
-  Aux.Diagnosis.IDMappingAssociations <- CDS$Diagnosis %>%
+  Aux.Diagnosis.IDMappingAssociations <- RDS$Diagnosis %>%
                                               ungroup() %>%
                                               select(PatientID, OriginalDiagnosisID, DiagnosisID) %>%
                                               rename(all_of(c(DiagnosisID = "OriginalDiagnosisID",
                                                               NewDiagnosisID = "DiagnosisID"))) %>%
                                               distinct()
 
-  CDS <- CDS %>%
+  RDS <- RDS %>%
             imap(function(Table, tablename)
                  {
                     # For all tables that use 'DiagnosisID', make sure the previously removed DiagnosisIDs are replaced by respective reference DiagnosisIDs...
@@ -547,22 +547,22 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 # Module A 2)
 #===============================================================================
-#   - Reconstruct CDS$Histology from CDS$Diagnosis
+#   - Reconstruct RDS$Histology from RDS$Diagnosis
 #-------------------------------------------------------------------------------
 
-# Reconstruction of CDS$Histology
+# Reconstruction of RDS$Histology
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
   if (Settings$DiagnosisAssociation$Check == TRUE)
   {
-      # Reconstruct CDS$Histology
-      CDS$Histology <- CDS$Diagnosis %>%
-                                select(all_of(c("SubDiagnosisID", names(CDS$Histology)))) %>%
+      # Reconstruct RDS$Histology
+      RDS$Histology <- RDS$Diagnosis %>%
+                                select(all_of(c("SubDiagnosisID", names(RDS$Histology)))) %>%
                                 relocate(c(PatientID, DiagnosisID, SubDiagnosisID), .before = HistologyID)
   } else {
 
-      CDS$Histology <- CDS$Diagnosis %>%
-                                select(all_of(names(CDS$Histology))) %>%
+      RDS$Histology <- RDS$Diagnosis %>%
+                                select(all_of(names(RDS$Histology))) %>%
                                 mutate(SubDiagnosisID = DiagnosisID, .after = DiagnosisID)
   }
 
@@ -574,13 +574,13 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 #
 #-------------------------------------------------------------------------------
 
-  CDS$Diagnosis <- CDS$Diagnosis %>%
+  RDS$Diagnosis <- RDS$Diagnosis %>%
                         mutate(ICD10Code.Short = str_sub(ICD10Code, 1, 3),
                                .after = ICD10Code) %>%
                         mutate(ICDOTopographyCode.Short = str_sub(ICDOTopographyCode, 1, 3),
                                .after = ICDOTopographyCode)
 
-  CDS$Staging <- CDS$Staging %>%
+  RDS$Staging <- RDS$Staging %>%
                       mutate(UICCStage.Category = case_when(str_starts(UICCStage, "0") ~ "0",
                                                             UICCStage %in% c("I", "IS") | str_starts(UICCStage, "IA|IB|IC") ~ "I",
                                                             UICCStage == "II" | str_starts(UICCStage, "IIA|IIB|IIC") ~ "II",
@@ -594,11 +594,11 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                              TNM.M.Short = case_when(str_starts(TNM.M, "0|1") ~ str_sub(TNM.M, 1, 1),
                                                      .default = NA_character_))
 
-  # Add PatientAgeAtStaging to CDS$Staging (needed in part for UICC stage mapping)
-  CDS$Staging <- CDS$Patient %>%
+  # Add PatientAgeAtStaging to RDS$Staging (needed in part for UICC stage mapping)
+  RDS$Staging <- RDS$Patient %>%
                       select(PatientID,
                              DateOfBirth) %>%
-                      right_join(CDS$Staging, by = join_by(PatientID)) %>%
+                      right_join(RDS$Staging, by = join_by(PatientID)) %>%
                       mutate(PatientAgeAtStaging = floor(lubridate::time_length(difftime(StagingDate, DateOfBirth), unit = "years")))
 
 
@@ -609,7 +609,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 #-------------------------------------------------------------------------------
 
   # Add meta data on ICD-O morphology code
-  CDS$Diagnosis <- CDS$Diagnosis %>%
+  RDS$Diagnosis <- RDS$Diagnosis %>%
                         left_join(dsCCPhos::Res.ICDOMorphology, by = join_by(ICDOMorphologyCode))
 
 
@@ -620,13 +620,13 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 #===============================================================================
 # MODULE D)  Missing Data Imputation
 #===============================================================================
-#   - D1) Imputation of CDS$Staging$UICCStage
-#   - D2) Imputation of CDS$SystemicTherapy$Regimen
+#   - D1) Imputation of RDS$Staging$UICCStage
+#   - D2) Imputation of RDS$SystemicTherapy$Regimen
 #-------------------------------------------------------------------------------
 
 
 #-------------------------------------------------------------------------------
-# D1) Imputation of CDS$Staging$UICCStage
+# D1) Imputation of RDS$Staging$UICCStage
 #-------------------------------------------------------------------------------
 
   if (Settings$Imputation.UICCStage$Run == TRUE)
@@ -652,8 +652,8 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
           # Unserialize decrypted object
           Res.UICCMapping <- unserialize(Res.UICCMapping.Decrypt)
 
-          # Select records in CDS$Staging (linked with diagnostic data) that have necessary data for imputation
-          Sel.StagingRecords <- CDS$Diagnosis %>%
+          # Select records in RDS$Staging (linked with diagnostic data) that have necessary data for imputation
+          Sel.StagingRecords <- RDS$Diagnosis %>%
                                     filter(IsReferenceEntry == TRUE) %>%
                                     select(PatientID,
                                            DiagnosisID,
@@ -664,7 +664,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                            ICDOMorphologyCode,
                                            ICDOMorphologyHistologyCode,
                                            Grading) %>%
-                                    right_join(CDS$Staging, by = join_by(PatientID, DiagnosisID)) %>%
+                                    right_join(RDS$Staging, by = join_by(PatientID, DiagnosisID)) %>%
                                     filter(!is.na(TNM.T),
                                            !is.na(TNM.N),
                                            !is.na(TNM.M),
@@ -733,7 +733,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                                                   Proportion.Incorrect = ifelse(Count.FoundMatch != 0, Count.Incorrect / Count.FoundMatch, NA))
 
                   # Print message
-                  PrintSoloMessage(c(Info = paste0("Validation of UICCStage mapping: ", Report.Imputation$UICCStage$Validation.Summary$Count.Total, " / ", nrow(CDS$Staging),
+                  PrintSoloMessage(c(Info = paste0("Validation of UICCStage mapping: ", Report.Imputation$UICCStage$Validation.Summary$Count.Total, " / ", nrow(RDS$Staging),
                                                    " values were used for validation. Of these, ", Report.Imputation$UICCStage$Validation.Summary$Count.FoundMatch, " values (", FormatPercentage(Report.Imputation$UICCStage$Validation.Summary$Proportion.FoundMatch), ") could be mapped to a UICC stage value. ",
                                                    "Of these, ", FormatPercentage(Report.Imputation$UICCStage$Validation.Summary$Proportion.Correct.Exact), " matched exactly with the documented value, ",
                                                    FormatPercentage(Report.Imputation$UICCStage$Validation.Summary$Proportion.Correct.CategoryOnly), " matched only by UICC stage category and ",
@@ -790,7 +790,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                                               Proportion.Imputed = ifelse(Count.Total != 0, Count.Imputed / Count.Total))
 
               # Print message
-              PrintSoloMessage(c(Success = paste0("UICCStage imputation: ", nrow(filter(CDS$Staging, is.na(UICCStage) | UICCStage == ".Ineligible")), " / ", nrow(CDS$Staging), " values were missing. ",
+              PrintSoloMessage(c(Success = paste0("UICCStage imputation: ", nrow(filter(RDS$Staging, is.na(UICCStage) | UICCStage == ".Ineligible")), " / ", nrow(RDS$Staging), " values were missing. ",
                                                   Report.Imputation$UICCStage$Imputation.Summary$Count.Total, " were eligible for an imputation attempt. Imputed ", Report.Imputation$UICCStage$Imputation.Summary$Count.Imputed, " / ",
                                                   Report.Imputation$UICCStage$Imputation.Summary$Count.Total, " (", FormatPercentage(Report.Imputation$UICCStage$Imputation.Summary$Proportion.Imputed), ") missing values.")))
 
@@ -807,7 +807,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                        UICCStage.Imputation)
 
               # Perform imputation of UICCStage
-              CDS$Staging <- CDS$Staging %>%
+              RDS$Staging <- RDS$Staging %>%
                                   left_join(UICCStageImputationValues, by = join_by(PatientID, DiagnosisID, StagingID)) %>%
                                   mutate(UICCStage = case_when((is.na(UICCStage) | UICCStage == ".Ineligible") & !is.na(UICCStage.Mapped) ~ UICCStage.Mapped,
                                                                .default = UICCStage),
@@ -829,14 +829,14 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
 #-------------------------------------------------------------------------------
-# D2) Imputation of CDS$SystemicTherapy$Regimen
+# D2) Imputation of RDS$SystemicTherapy$Regimen
 #-------------------------------------------------------------------------------
 
   # Transform table 'SystemicTherapy':
   #   - Consolidate substance rows belonging to one therapy in one row with a character vector containing the substances
-  #   - The substance rows do not share the same 'SystemicTherapyID' due to splitting during curation (that's why it's dropped in the consolidation)
+  #   - The substance rows do not share the same 'SystemicTherapyID' due to splitting during Refinement (that's why it's dropped in the consolidation)
   #   - Create new 'SystemicTherapyID' afterwards
-  CDS$SystemicTherapy <- CDS$SystemicTherapy %>%
+  RDS$SystemicTherapy <- RDS$SystemicTherapy %>%
                               group_by(across(c(-SystemicTherapyID, -Substance, -.HasBeenSplit, -.IsArtificial))) %>%
                                   summarize(Substances = list(Substance),
                                             Substances.String = map(Substances, ~ paste(.x, collapse = "*&*"))) %>%
@@ -846,10 +846,10 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
   if (Settings$Imputation.SystemicTherapyRegimen$Run == TRUE)
   {
-      # Select records in CDS$SystemicTherapy (linked with diagnostic data) that have necessary data for imputation
-      Sel.SystemicTherapyRecords <- CDS$Diagnosis %>%
+      # Select records in RDS$SystemicTherapy (linked with diagnostic data) that have necessary data for imputation
+      Sel.SystemicTherapyRecords <- RDS$Diagnosis %>%
                                         filter(IsReferenceEntry == TRUE) %>%
-                                        right_join(CDS$SystemicTherapy, by = join_by(PatientID, DiagnosisID)) %>%
+                                        right_join(RDS$SystemicTherapy, by = join_by(PatientID, DiagnosisID)) %>%
                                         select(PatientID,
                                                DiagnosisID,
                                                SystemicTherapyID,
@@ -905,17 +905,17 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                                                             Proportion.Incorrect = ifelse(Count.FoundMatch != 0, Count.Incorrect / Count.FoundMatch, NA))
 
           # Summarizing report
-          Report.Imputation$SystematicTherapyRegimen$Validation.Summary <- Report.Imputation$SystemicTherapyRegimen$Validation.Details %>%
+          Report.Imputation$SystemicTherapyRegimen$Validation.Summary <- Report.Imputation$SystemicTherapyRegimen$Validation.Details %>%
                                                                                 summarize(across(starts_with("Count."), ~ sum(.x, na.rm = TRUE)),
                                                                                           Proportion.FoundMatch = ifelse(Count.Total != 0, Count.FoundMatch / Count.Total, NA),
                                                                                           Proportion.Correct = ifelse(Count.FoundMatch != 0, Count.Correct / Count.FoundMatch, NA),
                                                                                           Proportion.Incorrect = ifelse(Count.FoundMatch != 0, Count.Incorrect / Count.FoundMatch, NA))
 
           # Print message
-          PrintSoloMessage(c(Info = paste0("Validation of SystemicTherapy$Regimen mapping: ", Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Count.Total, " / ", nrow(CDS$SystemicTherapy),
-                                           " values were used for validation. Of these, ", Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Count.FoundMatch, " values (", FormatPercentage(Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Proportion.FoundMatch), ") could be mapped to a reference Regimen value. ",
-                                           "Of these, ", FormatPercentage(Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Proportion.Correct), " matched with the documented value and ",
-                                           FormatPercentage(Report.Imputation$SystematicTherapyRegimen$Validation.Summary$Proportion.Incorrect), " did not match with the documented value.")))
+          PrintSoloMessage(c(Info = paste0("Validation of SystemicTherapy$Regimen mapping: ", Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Count.Total, " / ", nrow(RDS$SystemicTherapy),
+                                           " values were used for validation. Of these, ", Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Count.FoundMatch, " values (", FormatPercentage(Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Proportion.FoundMatch), ") could be mapped to a reference Regimen value. ",
+                                           "Of these, ", FormatPercentage(Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Proportion.Correct), " matched with the documented value and ",
+                                           FormatPercentage(Report.Imputation$SystemicTherapyRegimen$Validation.Summary$Proportion.Incorrect), " did not match with the documented value.")))
       }
       #---------------------------------------------------------------------
 
@@ -982,7 +982,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                                               select(-Proportion.Total)
 
           # Print message
-          PrintSoloMessage(c(Success = paste0("SystemicTherapy$Regimen imputation: ", Report.Imputation$SystemicTherapyRegimen$Imputation.Summary$Count.Total, " / ", nrow(CDS$Staging),
+          PrintSoloMessage(c(Success = paste0("SystemicTherapy$Regimen imputation: ", Report.Imputation$SystemicTherapyRegimen$Imputation.Summary$Count.Total, " / ", nrow(RDS$Staging),
                                               " values were missing. Imputed ", Report.Imputation$SystemicTherapyRegimen$Imputation.Summary$Count.Distinct, " / ",
                                               Report.Imputation$SystemicTherapyRegimen$Imputation.Summary$Count.Total, " (", FormatPercentage(Report.Imputation$SystemicTherapyRegimen$Imputation.Summary$Proportion.Distinct), ") missing values with ",
                                               FormatPercentage(Report.Imputation$SystemicTherapyRegimen$Imputation.Summary$Proportion.MatchGrade1), " match grade 1, ",
@@ -1006,7 +1006,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                  Regimen.Imputation.MatchGrade)
 
           # Perform imputation of 'Regimen'
-          CDS$SystemicTherapy <- CDS$SystemicTherapy %>%
+          RDS$SystemicTherapy <- RDS$SystemicTherapy %>%
                                       left_join(RegimenImputationValues, by = join_by(PatientID, DiagnosisID, SystemicTherapyID)) %>%
                                       mutate(Regimen = case_when((is.na(Regimen) | Regimen == ".Ineligible") & !is.na(Regimen.Mapped) ~ Regimen.Mapped,
                                                                   .default = Regimen)) %>%
@@ -1026,10 +1026,10 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
 #===============================================================================
-# MODULE C)  Generate ADS$Events
+# MODULE C)  Generate EDS$Events
 #===============================================================================
 #   1) Initiation
-#   2) Loop through CDS tables and generate event data
+#   2) Loop through RDS tables and generate event data
 #   3) Enhance data set with useful features
 #-------------------------------------------------------------------------------
 
@@ -1044,12 +1044,12 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
 #===============================================================================
-# 1) Initiate ADS$Events, integrating patient-specific and initial diagnosis events
+# 1) Initiate EDS$Events, integrating patient-specific and initial diagnosis events
 #===============================================================================
 
   # Initiation 1: Initial diagnosis event
-  ADS$Events <- CDS$Patient %>%
-                    right_join(CDS$Diagnosis, join_by(PatientID)) %>%
+  EDS$Events <- RDS$Patient %>%
+                    right_join(RDS$Diagnosis, join_by(PatientID)) %>%
                     filter(IsReferenceEntry == TRUE) %>%
                     group_by(PatientID, DiagnosisID) %>%
                         mutate(EventType = "Point",
@@ -1074,8 +1074,8 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
   # Initiation 2: Last known vital status
-  df_Events_LastVitalStatus <- CDS$Patient %>%
-                                    right_join(CDS$Diagnosis, join_by(PatientID)) %>%
+  df_Events_LastVitalStatus <- RDS$Patient %>%
+                                    right_join(RDS$Diagnosis, join_by(PatientID)) %>%
                                     filter(IsReferenceEntry == TRUE) %>%
                                     group_by(PatientID, DiagnosisID) %>%
                                         mutate(EventType = "Point",
@@ -1098,7 +1098,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
   # Initiation 3: Row-bind data frames from Initiation 1 and 2
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     bind_rows(df_Events_LastVitalStatus)
 
   try(ProgressBar$tick())
@@ -1106,10 +1106,10 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
   #===============================================================================
-  # 2) Loop through CDS tables to generate event data
+  # 2) Loop through RDS tables to generate event data
   #===============================================================================
 
-  EventData <- CDS[names(CDS) %in% c("Patient", "Diagnosis") == FALSE] %>%      # Deselect tables 'Patient' and 'Diagnosis' from CDS
+  EventData <- RDS[names(RDS) %in% c("Patient", "Diagnosis") == FALSE] %>%      # Deselect tables 'Patient' and 'Diagnosis' from RDS
                     imap(function(Table, tablename)
                          {
                             try(ProgressBar$tick())
@@ -1300,7 +1300,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                                          "Deviation")
                             }
 
-                            # Create table of events for every CDS table, incorporating values / features defined above
+                            # Create table of events for every RDS table, incorporating values / features defined above
                             if (!(is.null(Table) | length(Table) == 0 | nrow(Table) == 0))
                             {
                                 if (length(GroupingFeature) == 1) { TableEventData <- Table %>% group_by(PatientID) }
@@ -1335,7 +1335,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
   #===============================================================================
-  # 3) Consolidate Event data from CDS tables in one coherent table
+  # 3) Consolidate Event data from RDS tables in one coherent table
   #===============================================================================
 
   # Define order of events if they fall on the same date
@@ -1353,7 +1353,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                      "RadiationTherapy" = 12,
                      "LastVitalStatus" = 13)
 
-  ADS$Events <- ADS$Events %>%
+  EDS$Events <- EDS$Events %>%
                     bind_rows(EventData) %>%
                     mutate(SubclassOrder = SubclassOrder[EventSubclass]) %>%
                     group_by(PatientID) %>%
@@ -1406,16 +1406,16 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
   #Temporary
-  # UnnestedEvents <- df_ADS_Events %>%
+  # UnnestedEvents <- df_EDS_Events %>%
   #                       unnest(cols = c(EventDetails), keep_empty = TRUE)
 
 
   #===============================================================================
-  # 4) Enhance ADS$Events with engineered features (customizable through function argument / meta data)
+  # 4) Enhance EDS$Events with engineered features (customizable through function argument / meta data)
   #===============================================================================
 
   #--- Set up progress bar -------------------------------------------------------
-  # CountProgressItems <- ADS$Events %>% select(PatientID, DiagnosisID) %>% n_distinct()
+  # CountProgressItems <- EDS$Events %>% select(PatientID, DiagnosisID) %>% n_distinct()
   # ProgressBar <- progress_bar$new(format = "Engineering event data [:bar] :percent in :elapsed  :spin",
   #                                 total = CountProgressItems, clear = FALSE, width= 100)
   # #-------------------------------------------------------------------------------
@@ -1423,7 +1423,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
 
-  # ADS$Events <- ADS$Events %>%
+  # EDS$Events <- EDS$Events %>%
   #                   group_by(PatientID, DiagnosisID) %>%
   #                       unnest(cols = c(EventDetails), keep_empty = TRUE) %>%
   #                       group_modify( ~ CreateEventFeatures(EventData = .x,
@@ -1433,7 +1433,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
 #===============================================================================
-# MODULE D)  Generate ADS$DiseaseCourse
+# MODULE D)  Generate EDS$DiseaseCourse
 #===============================================================================
 
 
@@ -1441,26 +1441,26 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
   AssignComparatorCodes <- function(ValueVector, FeatureName)
                            {
                                # Get value to comparator code matches from meta data
-                               ComparatorCodeData <- dsCCPhos::Meta.Values %>%
-                                                        filter(FeatureName.Curated == FeatureName) %>%
-                                                        select(Value.Curated, ComparatorCode)
+                               ComparatorCodeData <- dsCCPhos::FREDAModule.CCP$MetaData$Values %>%
+                                                          filter(FeatureName.Refined == FeatureName) %>%
+                                                          select(Value.Refined, ComparatorCode)
 
                                # Create named vector
                                ComparatorCodes <- set_names(ComparatorCodeData$ComparatorCode,
-                                                            ComparatorCodeData$Value.Curated)
+                                                            ComparatorCodeData$Value.Refined)
 
                                # Use named vector to transform original values into comparator codes
                                return(suppressWarnings(as.integer(ComparatorCodes[ValueVector])))
                            }
 
 
-  ColumnNamesStaging <- ADS$Events %>%
+  ColumnNamesStaging <- EDS$Events %>%
                             filter(EventSubclass == "Staging") %>%
                             unnest(cols = c(EventDetails), keep_empty = TRUE) %>%
                             colnames()
 
 
-  InitialDiseaseStatus <- ADS$Events %>%
+  InitialDiseaseStatus <- EDS$Events %>%
                               filter(EventClass == "Therapy" | (EventSubclass == "Staging" & EventSubclassRank == 1)) %>%
                               unnest(cols = c(EventDetails), keep_empty = TRUE) %>%
                               mutate(HadTherapy = case_when(EventClass == "Therapy" ~ TRUE,
@@ -1484,13 +1484,13 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                      MetastasisStatus_Initial)
 
 
-  ColumnNamesDiseaseStatus <- ADS$Events %>%
+  ColumnNamesDiseaseStatus <- EDS$Events %>%
                                   filter(EventSubclass == "DiseaseStatus") %>%
                                   unnest(cols = c(EventDetails), keep_empty = TRUE) %>%
                                   colnames()
 
 
-  ADS$DiseaseCourse <- ADS$Events %>%
+  EDS$DiseaseCourse <- EDS$Events %>%
                             filter(EventSubclass == "DiseaseStatus") %>%
                             unnest(cols = c(EventDetails), keep_empty = TRUE) %>%
                             bind_rows(InitialDiseaseStatus) %>%
@@ -1557,7 +1557,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
 #===============================================================================
-# MODULE E)  Generate ADS$Therapy
+# MODULE E)  Generate EDS$Therapy
 #===============================================================================
 
   # TO DO:
@@ -1565,18 +1565,18 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
   # - Classify into lines of therapy
 
 
-  ColumnNamesTherapy <- ADS$Events %>%
+  ColumnNamesTherapy <- EDS$Events %>%
                             filter(EventClass == "Therapy") %>%
                             unnest(cols = c(EventDetails), keep_empty = TRUE) %>%
                             colnames()
 
-  ADS$Therapy <- ADS$Events %>%
+  EDS$Therapy <- EDS$Events %>%
                       filter(EventClass == "Therapy") %>%
                       unnest(cols = c(EventDetails), keep_empty = TRUE) %>%
                       mutate(IsTherapyOfInterest = if_all(all_of(names(Settings$TherapyOfInterest)), ~ .x == Settings$TherapyOfInterest[[cur_column()]]),
                              AssociatedTherapyID = EventClassRank,
                              AssociatedTherapyDate = EventDate) %>%
-                      bind_rows(ADS$DiseaseCourse) %>%
+                      bind_rows(EDS$DiseaseCourse) %>%
                       group_by(PatientID, DiagnosisID) %>%
                           arrange(EventDate, SubclassOrder, .by_group = TRUE) %>%      # Sort again by EventDate and SubclassOrder
                           fill(AssociatedTherapyID, .direction = "down") %>%
@@ -1597,11 +1597,11 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                              TimeToRelapse)
 
 
-  # TherapySummary <- ADS$Therapy %>%
+  # TherapySummary <- EDS$Therapy %>%
   #                       summarize()
 
 
-  # Features in ADS$Therapy
+  # Features in EDS$Therapy
 
   # FirstTherapyType
   # FirstTherapyLatency   (Abstand Diagnose - FirstTherapy)
@@ -1609,18 +1609,18 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
 #===============================================================================
-# MODULE F)  Generate ADS$Diagnosis
+# MODULE F)  Generate EDS$Diagnosis
 #===============================================================================
 
 
   #--- Set up progress bar -------------------------------------------------------
-  CountProgressItems <- ADS$Events %>% select(PatientID, DiagnosisID) %>% n_distinct()
+  CountProgressItems <- EDS$Events %>% select(PatientID, DiagnosisID) %>% n_distinct()
   ProgressBar <- progress_bar$new(format = "Summarizing event data [:bar] :percent in :elapsed  :spin",
                                   total = CountProgressItems, clear = FALSE, width= 100)
   #-------------------------------------------------------------------------------
 
   # Summarize diagnosis-specific event data using dsCCPhos::SummarizeEventData()
-  DiagnosisEventSummary <- ADS$Events %>%
+  DiagnosisEventSummary <- EDS$Events %>%
                                 unnest(cols = c(EventDetails), keep_empty = TRUE) %>%
                                 group_by(PatientID, DiagnosisID) %>%
                                     group_modify(~ SummarizeEventData(EventData = .x,
@@ -1628,8 +1628,8 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                 ungroup()
 
 
-  DiagnosisDataAugmentation <- CDS$Diagnosis %>%
-                                    left_join(CDS$Staging, by = join_by(PatientID, DiagnosisID), relationship = "many-to-many") %>%
+  DiagnosisDataEnrichment <- RDS$Diagnosis %>%
+                                    left_join(RDS$Staging, by = join_by(PatientID, DiagnosisID), relationship = "many-to-many") %>%
                                     group_by(DiagnosisID) %>%
                                         arrange(DiagnosisDate) %>%
                                         slice_head() %>%
@@ -1646,7 +1646,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                     # try(ProgressBar$tick())
 
 
-  ADS$Diagnosis <- DiagnosisDataAugmentation %>%
+  EDS$Diagnosis <- DiagnosisDataEnrichment %>%
                         left_join(DiagnosisEventSummary, by = join_by(PatientID, DiagnosisID)) %>%
                         #filter(is.na(TimeDiagnosisToDeath) | TimeDiagnosisToDeath >= 0) %>%
                         ungroup()
@@ -1672,19 +1672,19 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
   #   - TimeTherapyToProgression
   #   - TimeTherapyToDeath
 
-  # df_DiagnosisSummary_Histology <- df_CDS_Histology %>%
+  # df_DiagnosisSummary_Histology <- df_RDS_Histology %>%
   #                                       group_by(DiagnosisID) %>%
   #                                       summarize(CountSubdiagnoses = n_distinct(SubDiagnosisID),
   #                                                 CountHistologyReports = n_distinct(HistologyID))
   #
   #
-  # df_ADS_Diagnoses <- df_CDS_Diagnosis %>%
+  # df_EDS_Diagnoses <- df_RDS_Diagnosis %>%
   #                         left_join(df_DiagnosisSummary_Histology, by = join_by(DiagnosisID))
   #
   #
 
   #===============================================================================
-  # MODULE F)  Generate ADS$Patients
+  # MODULE F)  Generate EDS$Patients
   #===============================================================================
 
   #--- Set up progress bar -------------------------------------------------------
@@ -1695,7 +1695,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
   #-------------------------------------------------------------------------------
 
 
-  df_Aux_PatientSummary_Diagnosis <- CDS$Diagnosis %>%
+  df_Aux_PatientSummary_Diagnosis <- RDS$Diagnosis %>%
                                           group_by(PatientID) %>%
                                               summarize(CountDiagnoses = n_distinct(DiagnosisID)) %>%
                                           ungroup()
@@ -1703,7 +1703,7 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
                                           try(ProgressBar$tick())
 
 
-  ADS$Patient <- CDS$Patient %>%
+  EDS$Patient <- RDS$Patient %>%
                       left_join(df_Aux_PatientSummary_Diagnosis, by = join_by(PatientID))
                       #--- Update PB ---
                       try(ProgressBar$tick())
@@ -1717,13 +1717,13 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 # Final modifications
 #===============================================================================
 
-  # Unnest Column 'EventDetails' in ADS$Events
-  ADS$Events <- ADS$Events %>%
+  # Unnest Column 'EventDetails' in EDS$Events
+  EDS$Events <- EDS$Events %>%
                     unnest(cols = c(EventDetails), keep_empty = TRUE)
 
 
-  # Conversion of ADS tables from tibble to data.frame, because DataSHIELD can handle data.frames better
-  ADS <- ADS %>%
+  # Conversion of EDS tables from tibble to data.frame, because DataSHIELD can handle data.frames better
+  EDS <- EDS %>%
               map(\(Table) as.data.frame(Table))
 
 
@@ -1739,8 +1739,8 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
 
 
 
-  Messages$CheckAugmentationCompletion <- "green"
-  Messages$FinalMessage <- "Augmentation performed successfully!"
+  Messages$CheckEnrichmentCompletion <- "green"
+  Messages$FinalMessage <- "Enrichment performed successfully!"
 
   # },
   #
@@ -1748,15 +1748,15 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
   # #===============================================================================
   # warning = function(w)
   #           {
-  #               Messages$CheckAugmentationCompletion <- "yellow"
-  #               Messages$FinalMessage <- paste0("Completed Augmentation with following warning: \n", w)
+  #               Messages$CheckEnrichmentCompletion <- "yellow"
+  #               Messages$FinalMessage <- paste0("Completed Enrichment with following warning: \n", w)
   #           },
   #
   # # In case of occurring error:
   # #===============================================================================
   # error = function(e)
   #         {
-  #             Messages$CheckAugmentationCompletion <- "red"
+  #             Messages$CheckEnrichmentCompletion <- "red"
   #             Messages$FinalMessage <- paste0("An error occured: \n", e)
   #         },
   #
@@ -1765,8 +1765,8 @@ CCP.AugmentDataDS <- function(CuratedDataSetName.S = "CCP.CuratedDataSet",
   # #===============================================================================
   # finally =
   # {
-  #   # Return the Augmented Data Set (ADS), an Augmentation Report (defined above) and Messages
-    return(list(AugmentedDataSet = ADS,
+  #   # Return the Enriched Data Set (EDS), an Enrichment Report (defined above) and Messages
+    return(list(EnrichedDataSet = EDS,
                 Report = Report,
                 Messages = Messages))
   # })

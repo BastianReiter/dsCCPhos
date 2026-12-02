@@ -1,41 +1,41 @@
 
 #' CCP.DrawSampleDS
 #'
-#' Draws a sample (subset) from Raw Data Set
+#' Draws a sample (subset) from Source Data Set
 #'
 #' Server-side ASSIGN method
 #'
-#' @param RawDataSetName.S \code{string} - Name of Raw Data Set object (list) on server - Default: 'CCP.RawDataSet'
+#' @param SourceDataSetName.S \code{string} - Name of Source Data Set object (list) on server - Default: 'CCP.SourceDataSet'
 #' @param SampleSize.S \code{integer} - Number of patients in sample
 #'
-#' @return A \code{list} containing a subset of Raw Data Set
+#' @return A \code{list} containing a subset of Source Data Set
 #'
 #' @export
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCP.DrawSampleDS <- function(RawDataSetName.S = "CCP.RawDataSet",
+CCP.DrawSampleDS <- function(SourceDataSetName.S = "CCP.SourceDataSet",
                              SampleSize.S = 100)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # RawDataSetName.S <- "CCP.RawDataSet"
+  # SourceDataSetName.S <- "CCP.SourceDataSet"
   # SampleSize.S <- 2000
 
   # --- Argument Validation ---
-  assert_that(is.string(RawDataSetName.S),
+  assert_that(is.string(SourceDataSetName.S),
               is.count(SampleSize.S))
 
 #-------------------------------------------------------------------------------
 
   # Get local object: Parse expression and evaluate
-  RawDataSet <- eval(parse(text = RawDataSetName.S), envir = parent.frame())
+  SourceDataSet <- eval(parse(text = SourceDataSetName.S), envir = parent.frame())
 
 #-------------------------------------------------------------------------------
-# Sample PatientIDs and subset RDS tables accordingly
+# Sample PatientIDs and subset SDS tables accordingly
 #-------------------------------------------------------------------------------
 
-  AllPatientIDs <- RawDataSet$Patient$PatientID
+  AllPatientIDs <- SourceDataSet$Patient$PatientID
   AvailableNumberPatients <- length(unique(AllPatientIDs))
 
   # Reduce SampleSize.S if necessary
@@ -45,8 +45,8 @@ CCP.DrawSampleDS <- function(RawDataSetName.S = "CCP.RawDataSet",
   SampleIDs <- sample(AllPatientIDs,
                       size = SampleSize.S)
 
-  # Subset RDS tables with sampled PatientIDs
-  RawDataSetSample <- RawDataSet %>%
+  # Subset SDS tables with sampled PatientIDs
+  SourceDataSetSample <- SourceDataSet %>%
                           imap(function(Table, tablename)
                                {
                                   if (length(Table) > 0 && nrow(Table) > 0)
@@ -62,5 +62,5 @@ CCP.DrawSampleDS <- function(RawDataSetName.S = "CCP.RawDataSet",
                                })
 
 #-------------------------------------------------------------------------------
-  return(RawDataSetSample)
+  return(SourceDataSetSample)
 }

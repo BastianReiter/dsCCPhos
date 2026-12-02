@@ -1,7 +1,7 @@
 
 #' CCP.MatchDataDS
 #'
-#' Obtain matched subsets from a given source \code{data.frame}, usually \code{ADS$Patients} from the Augmented Data Set (ADS).
+#' Obtain matched subsets from a given source \code{data.frame}, usually \code{EDS$Patients} from the Enriched Data Set (EDS).
 #'
 #' Server-side ASSIGN method
 #'
@@ -25,7 +25,7 @@ CCP.MatchDataDS <- function(DataFrame.S,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # DataFrame.S <- "ADS$Patients"
+  # DataFrame.S <- "EDS$Patients"
   # GroupingVariable.S <- "IsDocumentedDeceased"
   # # CustomGroupingVariable.S <-
   # MatchingVariables.S <- c("Gender", "PatientAgeAtDiagnosis", "UICCStageCategory")

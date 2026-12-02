@@ -5,100 +5,50 @@ library(usethis)
 
 
 #===============================================================================
-# Read in Package Data from xlsx-file
+# Read in FREDA module data from xlsx-file
 #===============================================================================
 
-ExcelFilePath <- "./Development/Data/ModuleData/ModuleDataCCPhos.xlsx"
+FREDAModule.CCP <- Freda::MakeFREDAModule(ExcelFilePath = file.path("C:", "ARBEIT Lokal", "dsCCPhos", "Development", "Data", "ModuleData", "FREDAModule_CCP.xlsx"))
 
-Sheetnames <- c("Meta.Tables",
-                # "Meta.Relationships",
-                # "Meta.Links",
-                "Meta.Features",
-                "Meta.Values",
-                "Proc.TableNormalization",
-                "Proc.EventFeatures",
-                "Set.CurationProcess",
-                "Set.PrimaryTableCleaning",
-                "Set.SecondaryTableCleaning",
-                "Set.RecordSubsumption",
-                "Set.FeatureRequirements",
-                "Set.FeatureTracking",
-                "Set.DataRemediation",
-                "Set.TransformativeExpressions",
-                "Set.StringExtraction",
-                "Set.Dictionary",
-                "Set.FuzzyStringMatching",
-                "Set.DiagnosisRedundancy",
-                "Set.DiagnosisAssociation")
-
-for (sheetname in Sheetnames)
-{
-    Table <- read_excel(path = ExcelFilePath,
-                        sheet = sheetname,
-                        skip = 2,
-                        col_types = "text")
-
-    ColumnTypes <- read_excel(path = ExcelFilePath,
-                              sheet = sheetname,
-                              range = cell_rows(2),
-                              col_names = colnames(Table)) %>%
-                      tidyr::pivot_longer(everything(),
-                             names_to = "Column",
-                             values_to = "Type")
-
-    if (nrow(ColumnTypes) > 0)
-    {
-        for (i in 1:nrow(ColumnTypes))
-        {
-            Table <- Table %>%
-                          mutate(across(all_of(ColumnTypes$Column[i]),
-                                        ~ dsFreda::FormatData(.x, ColumnTypes$Type[i])))
-        }
-    }
-
-    assign(x = sheetname,
-           value = Table)
-
-    # Save data in .rda-file and make it part of the package
-    do.call(usethis::use_data, list(as.name(sheetname), overwrite = TRUE))
-}
+# Save data in .rda-file and make it part of package
+usethis::use_data(FREDAModule.CCP, overwrite = TRUE)
 
 
 #===============================================================================
-# Add EligibleValueSets for ADS tables
+# Add EligibleValueSets for EDS tables
 #===============================================================================
 
-# Extract table and feature names from ADS tables
-Meta.ADS <- ADS %>%
+# Extract table and feature names from EDS tables
+Meta.EDS <- EDS %>%
               imap(\(Table, tablename) tibble(TableName = tablename,
                                               FeatureName = names(Table),
                                               FeatureType = sapply(Table, class))) %>%
               list_rbind()
 
-# Get eligible values and labels from CDS features
-CDSValues <- Meta.Values %>%
-                  select(FeatureName.Curated,
-                         Value.Curated,
-                         Label.Curated) %>%
-                  rename(c("FeatureName" = "FeatureName.Curated",
-                           "Value" = "Value.Curated",
-                           "Label" = "Label.Curated")) %>%
+# Get eligible values and labels from RDS features
+RDSValues <- dsCCPhos::FREDAModule.CCP$MetaData$Values %>%
+                  select(FeatureName.Refined,
+                         Value.Refined,
+                         Label.Refined) %>%
+                  rename(c("FeatureName" = "FeatureName.Refined",
+                           "Value" = "Value.Refined",
+                           "Label" = "Label.Refined")) %>%
                   mutate(HasEligibleValueSet = TRUE,
-                         FeatureIsFromCDS = TRUE)
+                         FeatureIsFromRDS = TRUE)
 
-# Attach eligible values and labels to ADS features
-Meta.ADS <- Meta.ADS %>%
-                left_join(CDSValues,
+# Attach eligible values and labels to EDS features
+Meta.EDS <- Meta.EDS %>%
+                left_join(RDSValues,
                           by = join_by(FeatureName),
                           relationship = "many-to-many") %>%
                 distinct()
 
 # Save data in .rda-file and make it part of package
-usethis::use_data(Meta.ADS, overwrite = TRUE)
+usethis::use_data(Meta.EDS, overwrite = TRUE)
 
 
-# ADSValues.NotFromCDS <- ADSValues %>%
-#                             filter(is.na(FeatureIsFromCDS)) %>%
+# EDSValues.NotFromRDS <- EDSValues %>%
+#                             filter(is.na(FeatureIsFromRDS)) %>%
 #                             mutate(GetsValueSet = case_when(Table == "Events" & FeatureName %in% c("EventType",
 #                                                                                                    "EventClass",
 #                                                                                                    "EventSubclass") ~ TRUE,

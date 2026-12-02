@@ -27,7 +27,7 @@ CCP.MatchDataDS(
 A ...
 }
 \description{
-Obtain matched subsets from a given source \code{data.frame}, usually \code{ADS$Patients} from the Augmented Data Set (ADS).
+Obtain matched subsets from a given source \code{data.frame}, usually \code{EDS$Patients} from the Enriched Data Set (EDS).
 }
 \details{
 Server-side ASSIGN method

@@ -4,18 +4,18 @@
 \alias{CCP.DrawSampleDS}
 \title{CCP.DrawSampleDS}
 \usage{
-CCP.DrawSampleDS(RawDataSetName.S = "CCP.RawDataSet", SampleSize.S = 100)
+CCP.DrawSampleDS(SourceDataSetName.S = "CCP.SourceDataSet", SampleSize.S = 100)
 }
 \arguments{
-\item{RawDataSetName.S}{\code{string} - Name of Raw Data Set object (list) on server - Default: 'CCP.RawDataSet'}
+\item{SourceDataSetName.S}{\code{string} - Name of Source Data Set object (list) on server - Default: 'CCP.SourceDataSet'}
 
 \item{SampleSize.S}{\code{integer} - Number of patients in sample}
 }
 \value{
-A \code{list} containing a subset of Raw Data Set
+A \code{list} containing a subset of Source Data Set
 }
 \description{
-Draws a sample (subset) from Raw Data Set
+Draws a sample (subset) from Source Data Set
 }
 \details{
 Server-side ASSIGN method

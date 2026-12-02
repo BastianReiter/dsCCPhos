@@ -1,11 +1,11 @@
 
 #' SummarizeEventData
 #'
-#' Auxiliary function within \code{\link{AugmentDataDS()}}
+#' Auxiliary function within \code{\link{EnrichDataDS()}}
 #'
-#' Summarize data stored in \code{ADS$Events} and create meaningful features for \code{ADS$Diagnosis} and \code{ADS$Patient}
+#' Summarize data stored in \code{EDS$Events} and create meaningful features for \code{EDS$Diagnosis} and \code{EDS$Patient}
 #'
-#' @param EventData \code{data.frame} that contains entries from \code{ADS$Events}
+#' @param EventData \code{data.frame} that contains entries from \code{EDS$Events}
 #' @param ProgressBarObject Optionally pass object of type \code{progress::progress_bar} to display progress
 #'
 #' @return \code{data.frame} containing summarized information
@@ -19,7 +19,7 @@ SummarizeEventData <- function(EventData,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # EventData <- ADS$Events %>%
+  # EventData <- EDS$Events %>%
   #                   filter(PatientID == "Pat_10390") %>%
   #                   unnest(cols = c(EventDetails), keep_empty = TRUE)
 

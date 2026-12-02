@@ -2,7 +2,7 @@
 #' ClassifyDiagnosisRedundancy
 #'
 #' `r lifecycle::badge("deprecated")` \cr\cr
-#' Auxiliary function within \code{\link{CurateDataDS}}
+#' Auxiliary function within \code{\link{EnrichDataDS}}
 #'
 #' In patients with multiple diagnosis entries: Identify, classify and remove redundant diagnosis entries.
 #'
@@ -22,7 +22,7 @@ ClassifyDiagnosisRedundancy <- function(DiagnosisEntries,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # DiagnosisEntries <- df_CDS_Diagnosis %>% filter(PatientID == "Pat_10013")
+  # DiagnosisEntries <- df_RDS_Diagnosis %>% filter(PatientID == "Pat_10013")
   # RulesProfile = "Default"
   # print(DiagnosisEntries$DiagnosisID[1])
 

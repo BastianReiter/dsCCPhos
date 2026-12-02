@@ -4,9 +4,9 @@
 \name{dsCCPhos-package}
 \alias{dsCCPhos}
 \alias{dsCCPhos-package}
-\title{dsCCPhos: Enabling Data Science with the DKTK-CCP}
+\title{dsCCPhos: Enrichment of Tumor Documentation Data within the DKTK-CCP}
 \description{
-Server-side DataSHIELD R package to enable Data Science with the German Cancer Consortium's Clinical Communication Platform (CCP)
+Server-side DataSHIELD R package for federated Enrichment of Tumor Documentation Data within the German Cancer Consortium's Clinical Communication Platform (CCP)
 }
 \seealso{
 Useful links:
@@ -18,6 +18,11 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Bastian Reiter \email{b.reiter@med.uni-frankfurt.de} (\href{https://orcid.org/0000-0002-1088-0502}{ORCID})
+
+Authors:
+\itemize{
+  \item Bastian Reiter \email{b.reiter@med.uni-frankfurt.de} (\href{https://orcid.org/0000-0002-1088-0502}{ORCID})
+}
 
 }
 \keyword{internal}
