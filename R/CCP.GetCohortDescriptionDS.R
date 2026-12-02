@@ -5,8 +5,8 @@
 #'
 #' Server-side AGGREGATE method
 #'
-#' @param DataSetName.S \code{string} - Name of Data Set object (list) on server, usually "RawDataSet", "CuratedDataSet" or "AugmentedDataSet"
-#' @param Stage.S \code{string} - Indicating the transformation stage of the described data set, one of "Raw" / "Curated" / "Augmented" - Default: "Augmented"
+#' @param DataSetName.S \code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet"
+#' @param Stage.S \code{string} - Indicating the transformation stage of the described data set, one of "Source" / "Refined" / "Enriched" - Default: "Enriched"
 #'
 #' @return \code{list}
 #'
@@ -14,12 +14,12 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-CCP.GetCohortDescriptionDS <- function(DataSetName.S = "CCP.AugmentedDataSet",
-                                       Stage.S = "Augmented")
+CCP.GetCohortDescriptionDS <- function(DataSetName.S = "CCP.EnrichedDataSet",
+                                       Stage.S = "Enriched")
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # DataSet <- AugmentedDataSet
+  # DataSet <- EnrichedDataSet
 
   # --- Argument Validation ---
   assert_that(is.string(DataSetName.S),

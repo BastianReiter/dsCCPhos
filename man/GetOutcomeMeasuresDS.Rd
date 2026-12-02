@@ -4,16 +4,16 @@
 \alias{GetOutcomeMeasuresDS}
 \title{GetOutcomeMeasuresDS}
 \usage{
-GetOutcomeMeasuresDS(Name_AugmentationOutput = "AugmentationOutput")
+GetOutcomeMeasuresDS(Name_EnrichmentOutput = "EnrichmentOutput")
 }
 \arguments{
-\item{Name_AugmentationOutput}{\code{string} - Name of the list object created by AugmentDataDS() - Default: 'AugmentationOutput'}
+\item{Name_EnrichmentOutput}{\code{string} - Name of the list object created by EnrichDataDS() - Default: 'EnrichmentOutput'}
 }
 \value{
 ABC
 }
 \description{
-Calculate clinical outcome measures (COM) from Augmented Data Set (ADS)
+Calculate clinical outcome measures (COM) from Enriched Data Set (EDS)
 }
 \details{
 Server-side ASSIGN method

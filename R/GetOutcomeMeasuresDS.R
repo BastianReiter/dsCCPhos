@@ -1,11 +1,11 @@
 
 #' GetOutcomeMeasuresDS
 #'
-#' Calculate clinical outcome measures (COM) from Augmented Data Set (ADS)
+#' Calculate clinical outcome measures (COM) from Enriched Data Set (EDS)
 #'
 #' Server-side ASSIGN method
 #'
-#' @param Name_AugmentationOutput \code{string} - Name of the list object created by AugmentDataDS() - Default: 'AugmentationOutput'
+#' @param Name_EnrichmentOutput \code{string} - Name of the list object created by EnrichDataDS() - Default: 'EnrichmentOutput'
 #'
 #' @return ABC
 #'
@@ -13,7 +13,7 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-GetOutcomeMeasuresDS <- function(Name_AugmentationOutput = "AugmentationOutput")
+GetOutcomeMeasuresDS <- function(Name_EnrichmentOutput = "EnrichmentOutput")
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
     return(NULL)

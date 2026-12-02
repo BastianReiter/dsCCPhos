@@ -21,7 +21,7 @@ ClassifyDiagnosisAssociation(
 \code{data.frame} enhanced with classified diagnosis associations
 }
 \description{
-Auxiliary function within \code{\link{CurateDataDS}}
+Auxiliary function within \code{\link{EnrichDataDS}}
 }
 \details{
 In patients with multiple diagnosis entries: Identify and classify associations between diagnosis entries.
