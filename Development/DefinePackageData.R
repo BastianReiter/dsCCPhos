@@ -5,10 +5,10 @@ library(usethis)
 
 
 #===============================================================================
-# Read in FREDA module data from xlsx-file
+# Read in FREDA Module data from xlsx-file
 #===============================================================================
 
-FREDAModule.CCP <- Freda::MakeFREDAModule(ExcelFilePath = file.path("C:", "ARBEIT Lokal", "dsCCPhos", "Development", "Data", "ModuleData", "FREDAModule_CCP.xlsx"))
+FREDAModule.CCP <- Freda::MakeFREDAModule(ExcelFilePath = file.path(".", "Development", "Data", "ModuleData", "FREDAModule_CCP.xlsx"))
 
 # Save data in .rda-file and make it part of package
 usethis::use_data(FREDAModule.CCP, overwrite = TRUE)
