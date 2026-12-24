@@ -16,7 +16,6 @@
 #'                                \itemize{\item RuleSet \code{data.frame} - Default: \code{dsCCPhos::Proc.EventFeatures}
 #'                                         \item Profile \code{character} - Profile name defining rule set to be used for event feature engineering. Profile name must be stated in \code{EventFeatures$RuleSet} - Default: 'Default'}}
 #'
-#'
 #' @return A \code{list} containing the following objects:
 #'         \itemize{\item EnrichedDataSet \code{list}
 #'                      \itemize{\item Events
@@ -64,30 +63,30 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 #
 #   SETUP
 #
-#   MODULE A) Classify associations between diagnosis entries
+#   STEP A) Classify associations between diagnosis entries
 #
-#   MODULE B) Simple derivative mutations
+#   STEP B) Simple derivative mutations
 #
-#   MODULE C) Enrichment with meta data
+#   STEP C) Enrichment with meta data
 #
-#   MODULE D) Missing data imputation
+#   STEP D) Missing data imputation
 #       - D1) Imputation of RDS$Staging$UICCStage
 #       - D2) Imputation of RDS$SystemicTherapy$Regimen
 #
-#   MODULE E)  Creation of EDS$Events
+#   STEP E)  Creation of EDS$Events
 #       - Diagnosis-related
 #       - Patient-related
 #
-#   MODULE F)  Creation of EDS$DiseaseCourse
+#   STEP F)  Creation of EDS$DiseaseCourse
 #       - On basis of EDS$Events
 #
-#   MODULE G)  Creation of EDS$Therapy
+#   STEP G)  Creation of EDS$Therapy
 #       - Consolidate information from EDS$Events
 #
-#   MODULE H)  Creation of EDS$Diagnosis
+#   STEP H)  Creation of EDS$Diagnosis
 #       - Consolidate information from EDS$Events
 #
-#   MODULE I)  Creation of EDS$Patient
+#   STEP I)  Creation of EDS$Patient
 #       - Consolidate information from EDS$Events, EDS$Therapy and EDS$Diagnosis
 #
 #   Return statement
@@ -293,9 +292,9 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
 
 
-  #===============================================================================
-  # - Processing of RDS tables -
-  #===============================================================================
+#===============================================================================
+# - Processing of RDS tables -
+#===============================================================================
 
   # Deprecated
 
@@ -340,7 +339,8 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
   #                                                                           TRUE ~ "Other"))
 
 
-# Module A) Classify associations between diagnosis entries
+#===============================================================================
+# STEP A) Classify associations between diagnosis entries
 #===============================================================================
 #   - In patients with multiple distinct diagnosis entries:
 #     Use dsCCPhos-function ClassifyDiagnosisAssociations() to distinguish pseudo-different from actually different diagnoses
@@ -349,28 +349,27 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 #-------------------------------------------------------------------------------
 
 
-# A 1) Join tables 'Diagnosis' and 'Histology'
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   A1) Join tables 'Diagnosis' and 'Histology'
+#-------------------------------------------------------------------------------
 #   - Create composed ID ('DiagnosisID / HistologyID')
 #   - Add auxiliary features for filtering purposes
 #-------------------------------------------------------------------------------
 
   RDS$Diagnosis <- RDS$Diagnosis %>%
-                            left_join(RDS$Histology, by = join_by(PatientID, DiagnosisID)) %>%
-                            mutate(OriginalDiagnosisID = DiagnosisID,
-                                   DiagnosisID = paste0(DiagnosisID, "/", HistologyID)) %>%
-                            relocate(DiagnosisID, .after = PatientID) %>%
-                            group_by(PatientID) %>%
-                                mutate(PatientCountEntries = n()) %>%
-                            ungroup()
+                        left_join(RDS$Histology, by = join_by(PatientID, DiagnosisID)) %>%
+                        mutate(OriginalDiagnosisID = DiagnosisID,
+                               DiagnosisID = paste0(DiagnosisID, "/", HistologyID)) %>%
+                        relocate(DiagnosisID, .after = PatientID) %>%
+                        group_by(PatientID) %>%
+                            mutate(PatientCountEntries = n()) %>%
+                        ungroup()
 
 
   if (Settings$DiagnosisAssociation$Check == TRUE)
   {
-  #///////////////////////////////////////////////////////////////////////////////
-
       # Compile rule calls (unevaluated dplyr::case_when-Statements) with dsCCPhos::CompileClassificationCall
-      #===============================================================================
+      #-------------------------------------------------------------------------
       Call.IsLikelyAssociated <- CompileClassificationCall(TargetFeature = "IsLikelyAssociated",
                                                            RuleSet = Settings$DiagnosisAssociation$RuleSet,
                                                            RuleProfile = Settings$DiagnosisAssociation$Profile,
@@ -434,27 +433,27 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
                                              IsLikelyRecoding = Call.IsLikelyRecoding)
 
       # Set up progress bar
-      #-------------------------------------------------------------------------------
+      #-------------------------------------------------------------------------
       CountProgressItems <- RDS$Diagnosis %>% filter(PatientCountEntries > 1) %>% pull(PatientID) %>% n_distinct()
       ProgressBar <- progress_bar$new(format = "Classifying associated diagnosis entries... [:bar] :percent in :elapsed  :spin",
                                       total = CountProgressItems, clear = FALSE, width= 100)
-      #-------------------------------------------------------------------------------
+      #-------------------------------------------------------------------------
 
       # Filter patients with multiple distinct diagnosis entries and apply dsCCPhos::ClassifyDiagnosisAssociations()
-      df_Aux_Diagnosis_ClassifiedAssociations <- RDS$Diagnosis %>%
-                                                      filter(PatientCountEntries > 1) %>%
-                                                      group_by(PatientID) %>%
-                                                          group_modify(~ ClassifyDiagnosisAssociation(DiagnosisEntries = .x,
-                                                                                                      RuleCalls = RuleCalls.DiagnosisAssociation,
-                                                                                                      ProgressBarObject = ProgressBar)) %>%
-                                                      ungroup()
+      Aux.Diagnosis.ClassifiedAssociations <- RDS$Diagnosis %>%
+                                                  filter(PatientCountEntries > 1) %>%
+                                                  group_by(PatientID) %>%
+                                                      group_modify(~ ClassifyDiagnosisAssociation(DiagnosisEntries = .x,
+                                                                                                  RuleCalls = RuleCalls.DiagnosisAssociation,
+                                                                                                  ProgressBarObject = ProgressBar)) %>%
+                                                  ungroup()
 
       # Reassemble RDS$Diagnosis after processing of associated diagnosis entries
       RDS$Diagnosis <- RDS$Diagnosis %>%
                             filter(PatientCountEntries == 1) %>%
                             mutate(ReferenceDiagnosisID = DiagnosisID,
                                    IsLikelyAssociated = FALSE) %>%
-                            bind_rows(df_Aux_Diagnosis_ClassifiedAssociations) %>%
+                            bind_rows(Aux.Diagnosis.ClassifiedAssociations) %>%
                             mutate(IsReferenceEntry = (ReferenceDiagnosisID == DiagnosisID),
                                    .after = DiagnosisID) %>%
                             arrange(PatientID) %>%
@@ -463,18 +462,18 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
                                             DiagnosisID = "ReferenceDiagnosisID")))
 
 
-      #===============================================================================
+      #-------------------------------------------------------------------------
       # MONITORING: Associated diagnosis entries
-      #===============================================================================
+      #-------------------------------------------------------------------------
       # a) Number of associated diagnosis entries and
       # b) Number of patients that have associated diagnosis entries
       CountDiagnosisAssociations <- sum(RDS$Diagnosis$IsLikelyAssociated, na.rm = TRUE)
-      CountPatientsWithDiagnosisAssociations <- df_Aux_Diagnosis_ClassifiedAssociations %>%
+      CountPatientsWithDiagnosisAssociations <- Aux.Diagnosis.ClassifiedAssociations %>%
                                                     filter(IsLikelyAssociated == TRUE) %>%
                                                     pull(PatientID) %>%
                                                     n_distinct()
 
-      # Print message for live monitoring in local tests
+      # Print message for live monitoring
       Message <- paste0("Classified ", CountDiagnosisAssociations, " associated diagnosis entries related to ", CountPatientsWithDiagnosisAssociations, " patient IDs.")
       cli::cat_bullet(Message, bullet = "info")
       cat("\n")
@@ -482,18 +481,16 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
       # Save message in output object
       Messages$DiagnosisAssociation <- Message
 
-
-  #///////////////////////////////////////////////////////////////////////////////
   } else {      # In case Diagnosis Association Check is skipped
 
       # Add empty/trivial features to keep EDS output consistent
       RDS$Diagnosis <- RDS$Diagnosis %>%
-                                mutate(DiagnosisID = OriginalDiagnosisID,
-                                       SubDiagnosisID = OriginalDiagnosisID,
-                                       IsReferenceEntry = TRUE,
-                                       .after = DiagnosisID) %>%
-                                mutate(IsLikelyAssociated = FALSE,
-                                       Association = NA)
+                            mutate(DiagnosisID = OriginalDiagnosisID,
+                                   SubDiagnosisID = OriginalDiagnosisID,
+                                   IsReferenceEntry = TRUE,
+                                   .after = DiagnosisID) %>%
+                            mutate(IsLikelyAssociated = FALSE,
+                                   Association = NA)
 
       # Set relevant Counts NA
       CountDiagnosisAssociations <- NA
@@ -509,10 +506,9 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
   }
 
 
-
-#===============================================================================
+#-------------------------------------------------------------------------------
 # Update related tables
-#===============================================================================
+#-------------------------------------------------------------------------------
 #     - Replace DiagnosisIDs to associate entries
 #     - Rearrange column order
 #-------------------------------------------------------------------------------
@@ -544,14 +540,9 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
                  })
 
 
-
-# Module A 2)
-#===============================================================================
-#   - Reconstruct RDS$Histology from RDS$Diagnosis
 #-------------------------------------------------------------------------------
-
-# Reconstruction of RDS$Histology
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+#   A2)  Reconstruct RDS$Histology from RDS$Diagnosis
+#-------------------------------------------------------------------------------
 
   if (Settings$DiagnosisAssociation$Check == TRUE)
   {
@@ -569,9 +560,15 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
 
 #===============================================================================
-# MODULE B)  Simple derivative mutations
+#   STEP B)  Simple derivative mutations
 #===============================================================================
-#
+#   - RDS$Diagnosis:
+#         - Three-digit version of ICD-10 code
+#         - Three-digit version of ICD-O Topography code
+#   - RDS$Staging:
+#         - UICC stage category
+#         - First digit of T, N, M codes
+#         - Patient age at staging time point
 #-------------------------------------------------------------------------------
 
   RDS$Diagnosis <- RDS$Diagnosis %>%
@@ -602,8 +599,9 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
                       mutate(PatientAgeAtStaging = floor(lubridate::time_length(difftime(StagingDate, DateOfBirth), unit = "years")))
 
 
+
 #===============================================================================
-# MODULE C)  Enrichment with Meta Data
+#   STEP C)  Enrichment with Meta Data
 #===============================================================================
 #
 #-------------------------------------------------------------------------------
@@ -618,15 +616,14 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
 
 #===============================================================================
-# MODULE D)  Missing Data Imputation
+#   STEP D)  Missing Data Imputation
 #===============================================================================
-#   - D1) Imputation of RDS$Staging$UICCStage
-#   - D2) Imputation of RDS$SystemicTherapy$Regimen
+#   1) Imputation of RDS$Staging$UICCStage
+#   2) Imputation of RDS$SystemicTherapy$Regimen
 #-------------------------------------------------------------------------------
 
-
 #-------------------------------------------------------------------------------
-# D1) Imputation of RDS$Staging$UICCStage
+#   D1) Imputation of RDS$Staging$UICCStage
 #-------------------------------------------------------------------------------
 
   if (Settings$Imputation.UICCStage$Run == TRUE)
@@ -827,15 +824,16 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
   }
 
 
-
 #-------------------------------------------------------------------------------
-# D2) Imputation of RDS$SystemicTherapy$Regimen
+#   D2) Imputation of RDS$SystemicTherapy$Regimen
 #-------------------------------------------------------------------------------
 
-  # Transform table 'SystemicTherapy':
-  #   - Consolidate substance rows belonging to one therapy in one row with a character vector containing the substances
-  #   - The substance rows do not share the same 'SystemicTherapyID' due to splitting during Refinement (that's why it's dropped in the consolidation)
-  #   - Create new 'SystemicTherapyID' afterwards
+#--- Transform table 'SystemicTherapy' -----------------------------------------
+#   - Consolidate substance rows belonging to one therapy in one row with a character vector containing the substances
+#   - The substance rows do not share the same 'SystemicTherapyID' due to splitting during Refinement (that's why it's dropped in the consolidation)
+#   - Create new 'SystemicTherapyID' afterwards
+#-------------------------------------------------------------------------------
+
   RDS$SystemicTherapy <- RDS$SystemicTherapy %>%
                               group_by(across(c(-SystemicTherapyID, -Substance, -.HasBeenSplit, -.IsArtificial))) %>%
                                   summarize(Substances = list(Substance),
@@ -843,6 +841,7 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
                               ungroup() %>%
                               mutate(SystemicTherapyID = row_number(), .after = DiagnosisID)
 
+#-------------------------------------------------------------------------------
 
   if (Settings$Imputation.SystemicTherapyRegimen$Run == TRUE)
   {
@@ -1023,29 +1022,25 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
 
 
-
-
 #===============================================================================
-# MODULE C)  Generate EDS$Events
+#   STEP C)  Generate EDS$Events
 #===============================================================================
 #   1) Initiation
 #   2) Loop through RDS tables and generate event data
 #   3) Enhance data set with useful features
 #-------------------------------------------------------------------------------
 
-
-  #--- Set up progress bar -------------------------------------------------------
+#--- Set up progress bar -------------------------------------------------------
   CountProgressItems <- 17
   ProgressBar <- progress_bar$new(format = "Generating diagnosis-related events [:bar] :percent in :elapsed  :spin",
                                   total = CountProgressItems, clear = FALSE, width = 100)
   try(ProgressBar$tick())
-  #-------------------------------------------------------------------------------
+#-------------------------------------------------------------------------------
 
 
-
-#===============================================================================
-# 1) Initiate EDS$Events, integrating patient-specific and initial diagnosis events
-#===============================================================================
+#-------------------------------------------------------------------------------
+#   C1) Initiate EDS$Events, integrating patient-specific and initial diagnosis events
+#-------------------------------------------------------------------------------
 
   # Initiation 1: Initial diagnosis event
   EDS$Events <- RDS$Patient %>%
@@ -1074,7 +1069,7 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
 
   # Initiation 2: Last known vital status
-  df_Events_LastVitalStatus <- RDS$Patient %>%
+  Events.LastVitalStatus <- RDS$Patient %>%
                                     right_join(RDS$Diagnosis, join_by(PatientID)) %>%
                                     filter(IsReferenceEntry == TRUE) %>%
                                     group_by(PatientID, DiagnosisID) %>%
@@ -1099,15 +1094,14 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
   # Initiation 3: Row-bind data frames from Initiation 1 and 2
   EDS$Events <- EDS$Events %>%
-                    bind_rows(df_Events_LastVitalStatus)
+                    bind_rows(Events.LastVitalStatus)
 
   try(ProgressBar$tick())
 
 
-
-  #===============================================================================
-  # 2) Loop through RDS tables to generate event data
-  #===============================================================================
+#-------------------------------------------------------------------------------
+#   C2) Loop through RDS tables to generate event data
+#-------------------------------------------------------------------------------
 
   EventData <- RDS[names(RDS) %in% c("Patient", "Diagnosis") == FALSE] %>%      # Deselect tables 'Patient' and 'Diagnosis' from RDS
                     imap(function(Table, tablename)
@@ -1334,9 +1328,9 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
                     list_rbind()
 
 
-  #===============================================================================
-  # 3) Consolidate Event data from RDS tables in one coherent table
-  #===============================================================================
+#-------------------------------------------------------------------------------
+#   C3) Consolidate Event data from RDS tables in one coherent table
+#-------------------------------------------------------------------------------
 
   # Define order of events if they fall on the same date
   SubclassOrder <- c("BioSampling" = 1,
@@ -1404,22 +1398,20 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
   try(ProgressBar$terminate())
 
 
-
   #Temporary
   # UnnestedEvents <- df_EDS_Events %>%
   #                       unnest(cols = c(EventDetails), keep_empty = TRUE)
 
 
-  #===============================================================================
-  # 4) Enhance EDS$Events with engineered features (customizable through function argument / meta data)
-  #===============================================================================
+#-------------------------------------------------------------------------------
+#   C4) Enhance EDS$Events with engineered features (customizable through function argument / meta data)
+#-------------------------------------------------------------------------------
 
-  #--- Set up progress bar -------------------------------------------------------
-  # CountProgressItems <- EDS$Events %>% select(PatientID, DiagnosisID) %>% n_distinct()
-  # ProgressBar <- progress_bar$new(format = "Engineering event data [:bar] :percent in :elapsed  :spin",
-  #                                 total = CountProgressItems, clear = FALSE, width= 100)
-  # #-------------------------------------------------------------------------------
-
+#--- Set up progress bar -------------------------------------------------------
+# CountProgressItems <- EDS$Events %>% select(PatientID, DiagnosisID) %>% n_distinct()
+# ProgressBar <- progress_bar$new(format = "Engineering event data [:bar] :percent in :elapsed  :spin",
+#                                 total = CountProgressItems, clear = FALSE, width= 100)
+#-------------------------------------------------------------------------------
 
 
 
@@ -1433,7 +1425,7 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
 
 #===============================================================================
-# MODULE D)  Generate EDS$DiseaseCourse
+# STEP D)  Generate EDS$DiseaseCourse
 #===============================================================================
 
 
@@ -1557,7 +1549,7 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
 
 #===============================================================================
-# MODULE E)  Generate EDS$Therapy
+# STEP E)  Generate EDS$Therapy
 #===============================================================================
 
   # TO DO:
@@ -1609,7 +1601,7 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
 
 
 #===============================================================================
-# MODULE F)  Generate EDS$Diagnosis
+# STEP F)  Generate EDS$Diagnosis
 #===============================================================================
 
 
@@ -1684,7 +1676,7 @@ CCP.EnrichDataDS <- function(RefinedDataSetName.S = "CCP.RefinedDataSet",
   #
 
   #===============================================================================
-  # MODULE F)  Generate EDS$Patients
+  # STEP F)  Generate EDS$Patients
   #===============================================================================
 
   #--- Set up progress bar -------------------------------------------------------
