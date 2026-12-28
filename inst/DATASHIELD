@@ -1,5 +1,6 @@
 AggregateMethods:
-    CCP.GetCohortDescriptionDS
+    CCP.GetCohortDescriptionDS,
+    CCP.GetTestDataDS
 AssignMethods:
     CCP.EnrichDataDS,
     CCP.DrawSampleDS,
