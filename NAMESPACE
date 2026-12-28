@@ -3,6 +3,7 @@
 export(CCP.DrawSampleDS)
 export(CCP.EnrichDataDS)
 export(CCP.GetCohortDescriptionDS)
+export(CCP.GetTestDataDS)
 export(CCP.MatchDataDS)
 export(ClassifyDiagnosisAssociation)
 export(ClassifyDiagnosisRedundancy)
